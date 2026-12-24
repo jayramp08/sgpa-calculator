@@ -21,15 +21,15 @@ const academicConfig = Object.freeze({
     { min: 0, grade: "F", point: 0 }
   ],
   subjects: [
-    { code: "23UESP1207", name: "Basics of Web Technology", type: "Practical", credits: 1 },
-    { code: "23UHSP1203", name: "Digital Fabrication", type: "Practical", credits: 2 },
+    { code: "23UESP1207", name: "Basics of Web Technology", type: "Practical", credits: 1, maxMarks: 25, passingMarks: 10 },
+    { code: "23UHSP1203", name: "Digital Fabrication", type: "Practical", credits: 2, maxMarks: 50, passingMarks: 20 },
     { code: "23UBSL1204", name: "Engineering Physics", type: "Theory", credits: 3 },
-    { code: "23UBSP1204", name: "Engineering Physics", type: "Practical", credits: 1 },
+    { code: "23UBSP1204", name: "Engineering Physics", type: "Practical", credits: 1, maxMarks: 25, passingMarks: 10 },
     { code: "23USCL1202", name: "English for Engineers", type: "Theory", credits: 2 },
     { code: "23UESL1206", name: "Foundation of Data Analytics", type: "Theory", credits: 3 },
-    { code: "23UESP1206", name: "Foundation of Data Analytics", type: "Practical", credits: 1 },
+    { code: "23UESP1206", name: "Foundation of Data Analytics", type: "Practical", credits: 1, maxMarks: 25, passingMarks: 10 },
     { code: "23UHSL1202", name: "Indian Knowledge System", type: "Theory", credits: 2 },
-    { code: "23UCCP1202", name: "Liberal Learning-II", type: "Practical", credits: 2 },
+    { code: "23UCCP1202", name: "Liberal Learning-II", type: "Practical", credits: 2, maxMarks: 50, passingMarks: 20 },
     { code: "23UBSL1101", name: "Matrices and Differential Calculus", type: "Theory", credits: 3 }
   ]
 });
@@ -73,7 +73,7 @@ function renderSubjects() {
     const entered = practical ? m.practical !== "" :
       [m.tae1,m.tae2,m.cae1,m.cae2].every(v => v !== "");
     const calcText = practical
-      ? `Direct marks: <strong>${m.practical === "" ? "—" : `${m.practical}/25`}</strong>`
+      ? `Direct marks: <strong>${m.practical === "" ? "—" : `${m.practical}/${subject.maxMarks}`}</strong>`
       : `Internal: <strong>${calc.internal === null ? "—" : `${fmt(calc.internal)}/40`}</strong> <span>·</span> Avg. CAE: <strong>${calc.avgCae === null ? "—" : `${fmt(calc.avgCae)}/20`}</strong>`;
     return `<article class="subject-card" data-type="${subject.type}">
       <div class="subject-top">
@@ -82,7 +82,7 @@ function renderSubjects() {
         </div><span class="subject-lock">🔒 Fixed</span>
       </div>
       <div class="mark-grid">
-        ${practical ? inputField(subject.code, "practical", "Practical", 25) :
+        ${practical ? inputField(subject.code, "practical", "Practical", subject.maxMarks) :
           inputField(subject.code,"tae1","TAE-1",10)+inputField(subject.code,"tae2","TAE-2",10)+inputField(subject.code,"cae1","CAE-1",20)+inputField(subject.code,"cae2","CAE-2",20)+inputField(subject.code,"ese","Expected ESE",60)}
       </div>
       <div class="subject-calculation"><span>${calcText}</span><span>${entered ? "● Entered" : "○ Pending"}</span></div>
@@ -109,7 +109,8 @@ function validateMark(raw, max) {
 function onMarkInput(event) {
   const input = event.currentTarget;
   const { code, key } = input.dataset;
-  const max = key === "practical" ? 25 : key.startsWith("tae") ? 10 : key === "ese" ? 60 : 20;
+  const subject = academicConfig.subjects.find(s => s.code === code);
+  const max = key === "practical" ? subject.maxMarks : key.startsWith("tae") ? 10 : key === "ese" ? 60 : 20;
   if (input.value !== "" && Number(input.value) > max) input.value = max;
   if (input.value !== "" && Number(input.value) < 0) input.value = 0;
   state.marks[code][key] = input.value;
@@ -119,7 +120,8 @@ function onMarkInput(event) {
 function onMarkChange(event) {
   const input = event.currentTarget;
   const { code, key } = input.dataset;
-  const max = key === "practical" ? 25 : key.startsWith("tae") ? 10 : key === "ese" ? 60 : 20;
+  const subject = academicConfig.subjects.find(s => s.code === code);
+  const max = key === "practical" ? subject.maxMarks : key.startsWith("tae") ? 10 : key === "ese" ? 60 : 20;
   const safe = validateMark(input.value, max);
   input.value = safe;
   state.marks[code][key] = safe;
@@ -131,12 +133,13 @@ function calculateSubject(subject, requireESE = true) {
   if (subject.type === "Practical") {
     const practical = numeric(m.practical);
     const complete = practical !== null;
-    const percentage = complete ? practical / 25 * 100 : null;
+    const maxMarks = subject.maxMarks;
+    const percentage = complete ? practical / maxMarks * 100 : null;
     const grade = complete ? gradeForPercentage(percentage) : null;
     return {
       complete, internal: practical, avgCae: null, ese: null,
-      total: practical, max: 25, percentage, grade,
-      passed: complete ? practical >= academicConfig.passing.practical : null,
+      total: practical, max: maxMarks, percentage, grade,
+      passed: complete ? practical >= subject.passingMarks : null,
       requiredESE: null, credits: subject.credits
     };
   }
@@ -185,7 +188,7 @@ function updateAll() {
 
   $("resultRows").innerHTML = analyses.map(({subject, result}) => {
     const internalText = result.internal === null ? "—" :
-      subject.type === "Practical" ? `${fmt(result.internal)}/25` : `${fmt(result.internal)}/40`;
+      subject.type === "Practical" ? `${fmt(result.internal)}/${subject.maxMarks}` : `${fmt(result.internal)}/40`;
     const eseText = subject.type === "Practical" ? "N/A" : result.ese === null ? "—" : `${fmt(result.ese)}/60`;
     const totalText = result.total === null ? "—" : `${fmt(result.total)}/${result.max}`;
     const gradeText = result.grade ? result.grade.grade : "—";
@@ -248,7 +251,7 @@ function generateReportHTML() {
   <div class="stats"><div>Expected SGPA<b>${sgpa}</b></div><div>Passed<b>${passed} / 10</b></div><div>Failed<b>${failed}</b></div><div>Completed<b>${completed} / 10</b></div></div>
   <h2>Subject-wise analysis</h2><table><thead><tr><th>Subject / Code</th><th>Type</th><th>Cr.</th><th>Internal</th><th>ESE</th><th>Required ESE</th><th>Total</th><th>Grade</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
   <h2>Calculation rules used</h2><p>Theory: Average CAE = (CAE-1 + CAE-2) ÷ 2; Internal = TAE-1 + TAE-2 + Average CAE; Total = Internal + ESE. Passing threshold = 40/100.</p>
-  <p>Practical: direct marks out of 25. Passing threshold = 10/25. Practical marks are converted to a percentage for grade-band lookup.</p>
+  <p>Practical: direct marks use subject-specific maxima. Passing is 10/25 for 25-mark subjects and 20/50 for 50-mark subjects (20/50 assumes the same 40% passing proportion and needs confirmation). Practical marks are converted to a percentage for grade-band lookup.</p>
   <p>Grade points: O=10, A+=9, A=8, B+=7, B=6, C=5, Fail=0. Failed subjects retain their credits and contribute zero grade points. SGPA = sum(Credits × Grade Points) ÷ 20.</p>
   <div class="foot">Grade-point mapping and academic rules are user-supplied and provisional, not officially verified. ${allComplete ? "All subject marks have been entered." : `Report is incomplete: ${10-completed} subject(s) still require marks. SGPA is not calculated until all subjects are complete.`}<br>All calculations are performed locally in the browser. Student information is not uploaded or saved by this application.</div>
   </body></html>`;
