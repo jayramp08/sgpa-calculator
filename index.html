@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#17142f" />
+  <meta name="description" content="Student marks, ESE requirement and expected SGPA calculator for FY Semester 1 CSE (AI) and CSE (AI&ML)." />
+  <title>Academic Compass | Student Result Predictor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Academic Compass home">
+        <span class="brand-mark">AC</span>
+        <span><strong>Academic Compass</strong><small>Student Result Predictor</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="privacy-pill"><span class="privacy-dot"></span> Private · No data stored</span>
+        <button class="button button-ghost" id="resetBtn" type="button">Reset analysis</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">FY ENGINEERING · SEMESTER 1</span>
+          <h1>Know where you stand.<br><span>Plan what comes next.</span></h1>
+          <p>Enter your internal marks, estimate your ESE performance and see your projected subject results and SGPA.</p>
+          <div class="hero-tags"><span>10 fixed subjects</span><span>20 credits</span><span>2 eligible branches</span></div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-icon">✦</div>
+          <span class="muted-label">Academic configuration</span>
+          <strong>Semester 01</strong>
+          <span class="hero-stat-sub">CSE (AI) · CSE (AI&ML)</span>
+          <div class="stat-line"><span></span></div>
+          <small>Assessment rules supplied by the project owner</small>
+        </div>
+      </section>
+
+      <section class="notice" role="note">
+        <span class="notice-icon">!</span>
+        <div><strong>Important academic disclaimer</strong>
+          <p>This is an unofficial estimation tool. The assessment and grading rules used here have not been confirmed by the college or university. Results may differ from official results. Do not rely on this report as an official marksheet or a guarantee of passing.</p>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div><span class="eyebrow">STEP 01</span><h2>Student information</h2><p>These details appear on your downloadable report.</p></div>
+        <span class="step-number">01 / 03</span>
+      </section>
+      <section class="panel student-panel">
+        <div class="form-grid">
+          <label class="field"><span>Student name <b>*</b></span><input id="studentName" type="text" maxlength="80" placeholder="Enter your full name" autocomplete="name" /></label>
+          <label class="field"><span>Roll number <b>*</b></span><input id="rollNumber" type="text" maxlength="30" placeholder="e.g. 26AI00" /></label>
+          <label class="field"><span>Branch</span><select id="branch"><option value="CSE(AI)">CSE (AI)</option><option value="CSE(AI&ML)">CSE (AI&ML)</option></select></label>
+          <label class="field"><span>Division</span><input id="division" type="text" maxlength="20" placeholder="e.g. N" /></label>
+          <label class="field"><span>Batch</span><input id="batch" type="text" maxlength="20" placeholder="e.g. N1" /></label>
+          <label class="field"><span>Academic year <small>(optional)</small></span><input id="academicYear" type="text" maxlength="20" placeholder="e.g. 2026–27" /></label>
+        </div>
+      </section>
+
+      <section class="section-heading subject-heading">
+        <div><span class="eyebrow">STEP 02</span><h2>Enter subject marks</h2><p>Subject names, codes, types and credits are fixed. Only marks can be entered.</p></div>
+        <span class="step-number">02 / 03</span>
+      </section>
+      <div class="entry-toolbar">
+        <div class="filter-tabs" role="group" aria-label="Filter subjects">
+          <button class="filter-tab active" data-filter="all" type="button">All subjects <span>10</span></button>
+          <button class="filter-tab" data-filter="Theory" type="button">Theory <span>5</span></button>
+          <button class="filter-tab" data-filter="Practical" type="button">Practical <span>5</span></button>
+        </div>
+        <div class="completion"><span id="completionText">0 of 10 subjects entered</span><div class="completion-track"><span id="completionBar"></span></div></div>
+      </div>
+      <div id="subjectList" class="subject-list"></div>
+
+      <section class="section-heading prediction-heading">
+        <div><span class="eyebrow">STEP 03</span><h2>Expected result</h2><p>For theory subjects, enter your expected ESE marks. Practical marks are direct out of 25.</p></div>
+        <span class="step-number">03 / 03</span>
+      </section>
+      <section class="summary-grid" id="summaryGrid">
+        <article class="summary-card summary-primary"><span class="summary-label">Expected SGPA</span><strong id="sgpaValue">—</strong><span id="sgpaStatus">Enter marks to calculate</span></article>
+        <article class="summary-card"><span class="summary-label">Subjects passed</span><strong id="passedValue">0 / 10</strong><span class="summary-foot">Based on entered / expected marks</span></article>
+        <article class="summary-card"><span class="summary-label">Total weighted credits</span><strong>20</strong><span class="summary-foot">Fixed Semester 1 credits</span></article>
+        <article class="summary-card"><span class="summary-label">Subjects at risk</span><strong id="riskValue">10</strong><span class="summary-foot">Below passing threshold or incomplete</span></article>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="results-title"><div><span class="eyebrow">ANALYSIS</span><h2>Subject-wise result</h2></div><span class="live-badge"><span></span> Live calculation</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject</th><th>Internal / Practical</th><th>Expected ESE</th><th>Expected total</th><th>Grade</th><th>Status</th></tr></thead>
+            <tbody id="resultRows"><tr><td colspan="6" class="empty-state">Enter marks above to generate your analysis.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="results-bottom">
+          <div><strong>Required ESE marks</strong><p>Minimum ESE marks needed to reach 40/100 overall, considering the internal marks entered. This is an estimate and assumes no separate ESE minimum.</p></div>
+          <button class="button button-primary" id="downloadBtn" type="button">↧ Download PDF report</button>
+        </div>
+      </section>
+
+      <section class="grade-guide">
+        <div><span class="eyebrow">REFERENCE</span><h2>Grade scale used</h2><p>Provisional grade-point mapping supplied for this project.</p></div>
+        <div class="grade-chips">
+          <span><b>O</b> 90–100 <small>10 GP</small></span><span><b>A+</b> 80–&lt;90 <small>9 GP</small></span><span><b>A</b> 70–&lt;80 <small>8 GP</small></span><span><b>B+</b> 60–&lt;70 <small>7 GP</small></span><span><b>B</b> 50–&lt;60 <small>6 GP</small></span><span><b>C</b> 40–&lt;50 <small>5 GP</small></span><span class="fail-chip"><b>F</b> 0–&lt;40 <small>0 GP</small></span>
+        </div>
+      </section>
+      <footer><span>Academic Compass · Unofficial estimation only</span><span>All calculations run locally in your browser.</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
